@@ -1,0 +1,394 @@
+
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>love</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #8b4a5e 0%, #5a2c3a 50%, #1a0f15 100%);
+  color: white;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Corazones flotantes */
+.floating-heart {
+  position: fixed;
+  font-size: 24px;
+  color: #ff69b4;
+  opacity: 0.6;
+  animation: floatHearts 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes floatHearts {
+  0% {
+    transform: translateY(100vh) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100vh) translateX(100px);
+    opacity: 0;
+  }
+}
+
+/* pantallas */
+.screen {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+
+.active {
+  display: flex;
+}
+
+/* password */
+.password-screen {
+  flex-direction: column;
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  letter-spacing: 2px;
+}
+
+/* display */
+.input-display {
+  font-size: 28px;
+  margin-top: 20px;
+  letter-spacing: 10px;
+}
+
+/* keypad */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.key {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  font-size: 20px;
+  padding: 18px;
+  cursor: pointer;
+  color: white;
+  transition: 0.2s;
+}
+
+.key:hover {
+  background: rgba(255,0,0,0.3);
+  transform: scale(1.1);
+}
+
+/* notepad */
+.notepad {
+  background: #ffffff;
+  border: 2px solid #d6a3b4;
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 500px;
+  color: #333;
+  font-family: 'Poppins', sans-serif;
+  line-height: 2;
+  font-size: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+}
+
+.notepad h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.notepad h4 {
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+
+/* páginas internas */
+.note {
+  display: none;
+  animation: fadeIn 0.6s ease;
+}
+
+.note.active {
+  display: block;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 25px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  background: rgba(0,0,0,0.1);
+  transition: 0.3s;
+}
+
+button:hover {
+  background: rgba(0,0,0,0.2);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+
+/* Gatitos */
+.cats-container {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.cat {
+  text-align: center;
+}
+
+.cat p {
+  color: #8b4a5e;
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.cat-head {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  position: relative;
+  margin: 0 auto;
+  animation: headBob 2s ease-in-out infinite;
+}
+
+.cat-head.orange {
+  background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.cat-head.white {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.cat-head.brown {
+  background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+}
+
+.cat-head::before,
+.cat-head::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  top: -10px;
+}
+
+.cat-head::before {
+  left: 20px;
+  border-bottom: 20px solid inherit;
+}
+
+.cat-head::after {
+  right: 20px;
+  border-bottom: 20px solid inherit;
+}
+
+@keyframes headBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="passwordScreen" class="screen password-screen active">
+  <h2>🔒 Adivina la clave :p</h2>
+  <div class="input-display" id="inputDisplay">••••</div>
+
+  <div class="keypad">
+    <button class="key" onclick="enterDigit('1')">1</button>
+    <button class="key" onclick="enterDigit('2')">2</button>
+    <button class="key" onclick="enterDigit('3')">3</button>
+    <button class="key" onclick="enterDigit('4')">4</button>
+    <button class="key" onclick="enterDigit('5')">5</button>
+    <button class="key" onclick="enterDigit('6')">6</button>
+    <button class="key" onclick="enterDigit('7')">7</button>
+    <button class="key" onclick="enterDigit('8')">8</button>
+    <button class="key" onclick="enterDigit('9')">9</button>
+    <div></div>
+    <button class="key" onclick="enterDigit('0')">0</button>
+    <div></div>
+  </div>
+</div>
+
+<div id="notepadScreen" class="screen">
+  <div class="notepad">
+
+    <!-- página 1 -->
+    <div class="note active">
+      <h3>📅 20 abril 2026</h3>
+      <h4>💌 Para Pía</h4>
+      <p>Quiero decirte algunas cositas:c, te hice esto pq t lo mereces y creeme que haría mucho mas por ti, tómate tu tiempo d leerlo :3</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 2 -->
+    <div class="note">
+      <p>hi bae, no sé de que escribir la primera nota en vd.. escribiré lo que m venga a la mente rn pq siento que algo preparado sería mucho menos natural jkasdj. Sé que ahora no estamos muy bien, y quizás no volvamos a estarlo, pero por último quería dejarte este detalle.
+        
+        Escribiendo lineas de código empecé a recordar el primer detalle que te hice de esta forma, para tu cumpleaños, y de verdad me hizo sonreír mucho recordar eso, porque recordé que quería asf que llegara tu cumple para poder entregarte eso y morir por ver tu reacción, fue demasiado bonita:c
+      </p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 3 -->
+    <div class="note">
+      <p>también me puse a pensar en todo lo que hemos vivido desde entonces, no solo lo bonito sino también lo difícil. creo que nunca supe expresar bien lo mucho que me importabas en ciertos momentos, al estar en esa dinámica de ir y volver, llegué a sentirme seguro de que de alguna forma teníamos algo formal. de igual forma, me di cuenta de que no es sano estar en ese tipo de dinámica, y que tampoco es justo para ninguno de los dos. no supe cómo manejarlo bien, y por eso me disculpo, porque sé que te lastimé haciéndote creer que no había ninguna formalidad o claridad entre nosotros, y no era mi intención.
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 4 -->
+    <div class="note">
+      <p>dentro de todo, también me disculpo por el incidente de la madrugada, realmente que no te confundí y nunca se me olvidaría tu nombre, no tuve ni tendré contacto con alguien que no seas tú, te lloré desconsoladamente porque dentro de todo, eres la persona por la que me siento más afortunado de haber conocido en mi vida, la única persona que realmente ha logrado despertar ilusiones reales en mi, jamás he tenido intención en sentir por otra persona, y lo único que he querido siempre es arreglar las cosas entre nosotros dos</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 5-->
+    <div class="note">
+      <p>siempre he tenido como prioridad tener calma entre nosotros dos, hacer cosas juntitos, jugar, ver anime, lo que sea pero pasar tiempo CONTIGO, porque eres la persona por la que he arriesgado todo, y no dudaría nunca en hacerlo de nuevo pq es contigo con quién me veo a futuro, pia:c, odio la idea de verte crecer con alguna otra persona que no sea yo, cdo todo lo que he querido es crecer ctigo y hacer de nuestra compañia mxo mas comoda</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 6 -->
+    <div class="note">
+      <p>respecto a si t veo como una imagen, la vd es q no, jamás he querido volver contigo desde el "control", dentro de todas las veces que lo hemos hecho, siempre he tenido esperanza de que realmente podemos cambiar la dinámica de indiferencia e irrespeto, no volver al inicio de nuestra relación pero si aprender a convivir dentro de nuestros defectos, porque la idealización no dura para siempre, pero el amor si puede </p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 7 -->
+    <div class="note">
+      <p>y realmente, sé que mereces muchísimo, y quiero ser yo la persona quién te lo de todo, pero también se lo que merezco y quiero estar en una relación donde haya tranquilidad entre los dos, no donde haya conflictos constantes o nos tiremos en cara errores del pasado, pq después de todo no cicatrizan y seguirán apareciendo de mala forma y cortando cada vez más nuestra confianza</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 8 -->
+    <div class="note">
+      <p>Soy alguien por quien puedes arriesgarte, pía, jamás he tenido intenciones negativas contigo o de hacerte tonta. no quiero algo infantil donde esté la desconfianza de por medio o las ganas de querer hacerse daño, siempre he querido progresar contigo y llevar esto algún dia a lo físico, poder vivir juntos y hacer todas nuestras metas y sueños, para mi siempre serás mi preciosa, y aunque todo esté tan roto, te seguiré amando demasiado y seguiré con las mismas ganas de querer repararlo</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 9 -->
+    <div class="note">
+      <p>jamás quise tomar tu lugar de la relación, solo quise que me trataras con respeto y con delicadeza, como podría hacerlo yo contigo. dentro de todo, quiero que sepas que eres lo más importante para mí y que estoy dispuesto a trabajar en nosotros dos para construir algo donde ambos estemos cómodos y podamos seguir construyendo, d vd que ya estoy harto d hacerme daño ctigo:c</p>
+      <button onclick="nextNote()">next :p</button>
+    </div>
+
+    <!-- página 10 -->
+    <div class="note">
+      <p>Dentro de todo, este es el final de mi pequeña cartita, quiero que sepas que te amo muchísimo y que para mi no es una simple palabra, hay veces que realmente no encuentro manera de expresar lo grande que es mi amor hacia ti, y no es por querer estar solo, simplemente es para no querer abandonar la idea de casarme algún dia with the loml u.u, te amo mucho, pia belén</p>
+      <button onclick="nextNote()">siguiente</button>
+    </div>
+
+    <div class="note">
+      <p style="font-size: 24px; margin-bottom: 30px;">m permitirías ser tu novio de nuevo? :3</p>
+      <div style="display: flex; gap: 20px; justify-content: center;">
+        <button onclick="handleYes()" style="background: rgba(76, 175, 80, 0.3); border: 2px solid #4CAF50; color: #333; font-weight: bold;">Sí ♡</button>
+        <button onclick="handleNo()" style="background: rgba(244, 67, 54, 0.3); border: 2px solid #f44336; color: #333; font-weight: bold;">No</button>
+      </div>
+      <button onclick="nextNote()" style="margin-top: 20px;">Continuar</button>
+    </div>
+
+    
+    <div class="note">
+      <p style="font-size: 24px; text-align: center; margin-top: 50px;">te amo y te extraño mucho, pía :c</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="floating-heart" style="left: 5%; animation-delay: 0s; animation-duration: 8s;">♥</div>
+<div class="floating-heart" style="left: 15%; animation-delay: 1s; animation-duration: 7s;">♥</div>
+<div class="floating-heart" style="left: 25%; animation-delay: 2s; animation-duration: 9s;">♥</div>
+<div class="floating-heart" style="left: 35%; animation-delay: 3s; animation-duration: 6s;">♥</div>
+<div class="floating-heart" style="left: 45%; animation-delay: 4s; animation-duration: 8s;">♥</div>
+<div class="floating-heart" style="left: 55%; animation-delay: 5s; animation-duration: 7s;">♥</div>
+<div class="floating-heart" style="left: 65%; animation-delay: 0s; animation-duration: 9s;">♥</div>
+<div class="floating-heart" style="left: 75%; animation-delay: 1s; animation-duration: 6s;">♥</div>
+<div class="floating-heart" style="left: 85%; animation-delay: 2s; animation-duration: 8s;">♥</div>
+<div class="floating-heart" style="left: 95%; animation-delay: 3s; animation-duration: 7s;">♥</div>
+
+<script>
+const correctPassword = '3007';
+let input = '';
+
+function enterDigit(digit) {
+  if (input.length < 4) {
+    input += digit;
+  }
+
+  const display = document.getElementById('inputDisplay');
+  display.textContent = input.padEnd(4, '•');
+
+  if (input.length === 4) {
+    if (input === correctPassword) {
+      document.getElementById('passwordScreen').classList.remove('active');
+      document.getElementById('notepadScreen').classList.add('active');
+    } else {
+      alert('contraseña incorrecta');
+      input = '';
+      display.textContent = '••••';
+    }
+  }
+}
+
+/* páginas del notepad */
+let currentNote = 0;
+const notes = document.querySelectorAll(".note");
+
+function nextNote() {
+  notes[currentNote].classList.remove("active");
+  currentNote++;
+
+  if (currentNote < notes.length) {
+    notes[currentNote].classList.add("active");
+  }
+}
+
+function handleYes() {
+  alert('pero quiero hablar como relación formal, d vd siempre he querido que tú seas mi novia y yo poder ser tuyo:3333');
+}
+
+function handleNo() {
+  alert('lo entiendo, espero que algun dia cambies de opinion. d igual manera siempre estaré aqui para ti y te seguiré amando muxo :3');
+}
+</script>
+
+</body>
+</html>
